@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guess The Imposter | ইম্পোস্টার খুঁজুন</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #151a24;
+      --surface-light: #1e2533;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #2a3346;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      background: radial-gradient(circle at top, #171d2b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Header & Translate Button */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #818cf8, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .translate-btn {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--primary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+
+    .translate-btn:hover {
+      background: var(--primary);
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-label {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-light);
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .stepper button {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .stepper button:hover {
+      background: var(--primary);
+    }
+
+    .stepper span {
+      font-weight: 700;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    select, input[type="text"] {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      margin: 10px 0 14px;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--surface-light);
+      border: 1px solid var(--border);
+      transition: .3s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #283144;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #06281e;
+    }
+
+    /* How to play */
+    .how-to-play {
+      margin-top: 24px;
+      background: rgba(30, 37, 51, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .how-to-play h3 {
+      margin-bottom: 10px;
+      color: #a5b4fc;
+      font-size: 1.1rem;
+    }
+
+    .how-to-play ul {
+      padding-left: 20px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .how-to-play li {
+      margin-bottom: 6px;
+    }
+
+    /* Camera Box */
+    .camera-box {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: #07090d;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      border: 2px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    video, canvas, .captured-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--primary);
+      margin: 0 auto 14px;
+      display: block;
+      background: var(--surface-light);
+    }
+
+    /* Secret Role Reveal Card */
+    .role-card {
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      border: 2px solid var(--primary);
+      background: linear-gradient(145deg, #1a2130, #111622);
+      transition: transform 0.15s;
+    }
+
+    .role-card:active {
+      transform: scale(0.98);
+    }
+
+    .tap-badge {
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    .secret-word {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--success);
+      margin: 10px 0;
+    }
+
+    .imposter-text {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--danger);
+      margin: 10px 0;
+    }
+
+    .hint-box {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--warning);
+      color: #fcd34d;
+      padding: 10px 16px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    /* Timer */
+    .timer-display {
+      font-size: 3.5rem;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      margin: 16px 0;
+      color: #818cf8;
+    }
+
+    .starter-banner {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--success);
+      padding: 14px;
+      border-radius: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    /* Imposter Reveal Grid */
+    .imposter-list-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid var(--danger);
+      padding: 12px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .imposter-list-item img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--danger);
+    }
+
+    .text-center { text-align: center; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Top Header with Translate Button -->
+  <header>
+    <div class="logo" data-i18n="appTitle">🕵️ Guess The Imposter</div>
+    <button class="translate-btn" onclick="toggleLanguage()">
+      🌐 <span id="langBtnText">বাংলায় অনুবাদ করুন</span>
+    </button>
+  </header>
+
+  <!-- SCREEN 1: SETUP -->
+  <section id="screen-setup" class="screen active">
+    <div class="card">
+      <div class="setting-row">
+        <span class="setting-label" data-i18n="playersLabel">Players</span>
+        <div class="stepper">
+          <button onclick="changeCount('players', -1)">−</button>
+          <span id="playerCount">4</span>
+          <button onclick="changeCount('players', 1)">+</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span class="setting-label" data-i18n="impostersLabel">Imposters</span>
+        <div class="stepper">
+          <button onclick="changeCount('imposters', -1)">−</button>
+          <span id="imposterCount">1</span>
+          <button onclick="changeCount('imposters', 1)">+</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span class="setting-label" data-i18n="hintsLabel">Imposter Hints</span>
+        <label class="switch">
+          <input type="checkbox" id="imposterHints" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <span class="setting-label" data-i18n="categoryLabel">Category</span>
+        <select id="categorySelect">
+          <option value="food" data-i18n="catFood">Food & Drinks</option>
+          <option value="animals" data-i18n="catAnimals">Animals</option>
+          <option value="places" data-i18n="catPlaces">Places</option>
+          <option value="objects" data-i18n="catObjects">Everyday Objects</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <span class="setting-label" data-i18n="timeLimitLabel">Time Limit</span>
+        <label class="switch">
+          <input type="checkbox" id="timeLimitToggle" checked onchange="toggleDurationRow()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row" id="durationRow">
+        <span class="setting-label" data-i18n="durationLabel">Duration (Minutes)</span>
+        <div class="stepper">
+          <button onclick="changeDuration(-1)">−</button>
+          <span id="durationVal">3</span>
+          <button onclick="changeDuration(1)">+</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="startRegistration()" data-i18n="startGameBtn">Start Game</button>
+    </div>
+
+    <!-- How to Play Underneath -->
+    <div class="how-to-play">
+      <h3 data-i18n="howToPlayTitle">📖 How to Play</h3>
+      <ul>
+        <li data-i18n="rule1">Choose the number of players, imposters, category, and timer settings.</li>
+        <li data-i18n="rule2">Each player enters their name (or keeps their default number) and takes a quick photo.</li>
+        <li data-i18n="rule3">Pass the device around. Tap your card to secretly see the word—unless you are the Imposter!</li>
+        <li data-i18n="rule4">Take turns giving a one-word clue related to the secret word without giving it away.</li>
+        <li data-i18n="rule5">Discuss and vote on who the Imposter is before revealing the truth!</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: NAME & PHOTO REGISTRATION -->
+  <section id="screen-register" class="screen">
+    <div class="card text-center">
+      <h2 id="regDefaultTitle" style="margin-bottom: 6px;">Player 1</h2>
+      <p class="muted" data-i18n="typeYourNamePrompt">Type your name below or continue as default:</p>
+
+      <input type="text" id="playerNameInput" placeholder="Enter your name..." />
+
+      <div style="margin-top: 10px;">
+        <strong data-i18n="takePhotoHeading">📸 Take Photo</strong>
+        <div class="camera-box">
+          <video id="cameraVideo" autoplay playsinline></video>
+          <img id="photoPreview" class="captured-preview" style="display:none;" />
+          <canvas id="photoCanvas" style="display:none;"></canvas>
+        </div>
+        <div id="cameraError" class="muted" style="font-size: 0.85rem; margin-bottom: 8px;"></div>
+      </div>
+
+      <button id="captureBtn" class="btn btn-secondary" onclick="takePhoto()" data-i18n="takePhotoBtn">Take Photo</button>
+      <button id="retakeBtn" class="btn btn-secondary" style="display:none;" onclick="retakePhoto()" data-i18n="retakePhotoBtn">Retake Photo</button>
+
+      <button class="btn btn-primary" onclick="confirmPlayer(false)" data-i18n="nextPlayerBtn">Save & Next Player</button>
+      <button id="goDefaultBtn" class="btn btn-secondary" onclick="confirmPlayer(true)">Go with Player 1</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: TAP TO REVEAL CARD -->
+  <section id="screen-reveal" class="screen">
+    <div class="card role-card" id="roleCard" onclick="handleCardTap()">
+      <img id="revealAvatar" class="avatar-circle" src="" alt="Player" />
+      <h2 id="revealPlayerName">Player 1</h2>
+
+      <!-- Hidden State -->
+      <div id="cardHiddenState">
+        <div class="tap-badge" data-i18n="tapToReveal">👆 Tap to Reveal</div>
+        <p class="muted" style="margin-top: 12px; font-size: 0.9rem;" data-i18n="makeSureAlone">Make sure only you are looking at the screen!</p>
+      </div>
+
+      <!-- Revealed State -->
+      <div id="cardRevealedState" style="display:none;">
+        <p class="muted" id="roleSubtitle"></p>
+        <div id="roleMainText"></div>
+        <div id="imposterHintBox" class="hint-box" style="display:none;"></div>
+        <div class="tap-badge" style="margin-top: 18px;" data-i18n="tapToHide">👆 Tap to Hide & Pass</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: DISCUSSION & TIMER -->
+  <section id="screen-round" class="screen">
+    <div class="card text-center">
+      <div class="starter-banner">
+        <div class="muted" style="font-size: 0.9rem;" data-i18n="startingPlayerLabel">Starting Player</div>
+        <h2 id="startingPlayerName" style="color: var(--success); margin-top: 4px;">Player 1</h2>
+      </div>
+
+      <div id="timerSection">
+        <div class="timer-display" id="timerDisplay">03:00</div>
+        <button id="stopTimerBtn" class="btn btn-danger" onclick="toggleTimer()" data-i18n="stopTimerBtn">Stop Timer</button>
+        <button class="btn btn-secondary" onclick="restartTimer()" data-i18n="startAgainTimerBtn">Start Again Timer</button>
+      </div>
+
+      <button class="btn btn-primary" style="margin-top: 18px;" onclick="goToAskImposter()" data-i18n="closeRoundBtn">Close Round</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: WANT TO KNOW WHO WAS THE IMPOSTER? -->
+  <section id="screen-ask-reveal" class="screen">
+    <div class="card text-center" style="padding: 36px 20px;">
+      <div style="font-size: 3rem; margin-bottom: 12px;">🎭</div>
+      <h2 style="margin-bottom: 16px;" data-i18n="wantToKnowPrompt">Want to know who was the imposter?</h2>
+      <button class="btn btn-danger" onclick="showImposterResults()" data-i18n="revealImposterBtn">Reveal Imposter</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: IMPOSTER REVEALED -->
+  <section id="screen-final" class="screen">
+    <div class="card">
+      <h2 class="text-center" style="margin-bottom: 14px; color: var(--danger);" data-i18n="theImposterWas">🚨 The Imposter Was:</h2>
+      <div id="imposterResultsList"></div>
+
+      <div class="text-center" style="margin-top: 16px; padding: 12px; background: var(--surface-light); border-radius: 12px;">
+        <span class="muted" data-i18n="secretWordWas">The Secret Word was:</span>
+        <div id="finalSecretWord" style="font-size: 1.4rem; font-weight: 800; color: var(--success); margin-top: 4px;"></div>
+      </div>
+
+      <button class="btn btn-primary" style="margin-top: 18px;" onclick="resetToHome()" data-i18n="playAgainBtn">Play Again</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  // --- TRANSLATIONS (ENGLISH & BANGLA) ---
+  const i18n = {
+    en: {
+      appTitle: "🕵️ Guess The Imposter",
+      langBtn: "বাংলায় অনুবাদ করুন",
+      playersLabel: "Players",
+      impostersLabel: "Imposters",
+      hintsLabel: "Imposter Hints",
+      categoryLabel: "Category",
+      catFood: "Food & Drinks",
+      catAnimals: "Animals",
+      catPlaces: "Places",
+      catObjects: "Everyday Objects",
+      timeLimitLabel: "Time Limit",
+      durationLabel: "Duration (Minutes)",
+      startGameBtn: "Start Game",
+      howToPlayTitle: "📖 How to Play",
+      rule1: "Choose the number of players, imposters, category, and timer settings.",
+      rule2: "Each player enters their name (or keeps their default number) and takes a quick photo.",
+      rule3: "Pass the device around. Tap your card to secretly see the word—unless you are the Imposter!",
+      rule4: "Take turns giving a one-word clue related to the secret word without giving it away.",
+      rule5: "Discuss and vote on who the Imposter is before revealing the truth!",
+      playerPrefix: "Player",
+      typeYourNamePrompt: "Type your name below or continue as default:",
+      namePlaceholder: "Enter your name...",
+      takePhotoHeading: "📸 Take Photo",
+      takePhotoBtn: "Take Photo",
+      retakePhotoBtn: "Retake Photo",
+      nextPlayerBtn: "Save & Next Player",
+      goWithDefaultPrefix: "Go with",
+      cameraUnavailable: "Camera unavailable or blocked — a default avatar will be used.",
+      tapToReveal: "👆 Tap to Reveal",
+      makeSureAlone: "Make sure only you are looking at the screen!",
+      tapToHide: "👆 Tap to Hide & Pass",
+      youAreImposter: "YOU ARE THE IMPOSTER!",
+      blendIn: "Blend in and guess the secret word!",
+      yourSecretWord: "Your Secret Word:",
+      hintPrefix: "Hint:",
+      startingPlayerLabel: "Starting Player",
+      stopTimerBtn: "Stop Timer",
+      resumeTimerBtn: "Resume Timer",
+      startAgainTimerBtn: "Start Again Timer",
+      closeRoundBtn: "Close Round",
+      wantToKnowPrompt: "Want to know who was the imposter?",
+      revealImposterBtn: "Reveal Imposter",
+      theImposterWas: "🚨 The Imposter Was:",
+      secretWordWas: "The Secret Word was:",
+      playAgainBtn: "Play Again",
+      timesUp: "TIME'S UP!"
+    },
+    bn: {
+      appTitle: "🕵️ ইম্পোস্টার খুঁজুন",
+      langBtn: "Translate to English",
+      playersLabel: "খেলোয়াড় সংখ্যা",
+      impostersLabel: "ইম্পোস্টার সংখ্যা",
+      hintsLabel: "ইম্পোস্টার হিন্ট (ইঙ্গিত)",
+      categoryLabel: "ক্যাটাগরি",
+      catFood: "খাবার ও পানীয়",
+      catAnimals: "প্রাণী",
+      catPlaces: "স্থান / জায়গা",
+      catObjects: "দৈনন্দিন জিনিসপত্র",
+      timeLimitLabel: "সময়সীমা",
+      durationLabel: "সময়কাল (মিনিট)",
+      startGameBtn: "খেলা শুরু করুন",
+      howToPlayTitle: "📖 খেলার নিয়মাবলী",
+      rule1: "খেলোয়াড় সংখ্যা, ইম্পোস্টার সংখ্যা, ক্যাটাগরি এবং সময় নির্ধারণ করুন।",
+      rule2: "প্রতিটি খেলোয়াড় নিজের নাম লিখুন (অথবা ডিফল্ট নাম রাখুন) এবং একটি ছবি তুলুন।",
+      rule3: "ফোনটি একে অপরকে দিন। আপনার কার্ডে ট্যাপ করে গোপন শব্দটি দেখুন—যদি না আপনি ইম্পোস্টার হন!",
+      rule4: "পালাক্রমে গোপন শব্দটির সাথে সম্পর্কিত একটি করে ক্লু বা ইঙ্গিত দিন, তবে শব্দটি বলে দেবেন না।",
+      rule5: "আলোচনা করে ভোট দিন কে ইম্পোস্টার, এরপর আসল সত্য প্রকাশ করুন!",
+      playerPrefix: "খেলোয়াড়",
+      typeYourNamePrompt: "নিচে আপনার নাম লিখুন অথবা ডিফল্ট নাম নিয়ে এগিয়ে যান:",
+      namePlaceholder: "আপনার নাম লিখুন...",
+      takePhotoHeading: "📸 ছবি তুলুন",
+      takePhotoBtn: "ছবি তুলুন",
+      retakePhotoBtn: "আবার ছবি তুলুন",
+      nextPlayerBtn: "সেভ করুন ও পরবর্তী খেলোয়াড়",
+      goWithDefaultPrefix: "এগিয়ে যান:",
+      cameraUnavailable: "ক্যামেরা পাওয়া যায়নি — ডিফল্ট ছবি ব্যবহার করা হবে।",
+      tapToReveal: "👆 দেখতে ট্যাপ করুন",
+      makeSureAlone: "নিশ্চিত করুন যে শুধুমাত্র আপনিই স্ক্রিন দেখছেন!",
+      tapToHide: "👆 লুকাতে ট্যাপ করুন ও অন্যকে দিন",
+      youAreImposter: "আপনিই ইম্পোস্টার!",
+      blendIn: "সবার সাথে মিশে থাকুন এবং গোপন শব্দটি অনুমান করুন!",
+      yourSecretWord: "আপনার গোপন শব্দ:",
+      hintPrefix: "ইঙ্গিত (হিন্ট):",
+      startingPlayerLabel: "শুরু করবেন যে খেলোয়াড়",
+      stopTimerBtn: "টাইমার থামান",
+      resumeTimerBtn: "টাইমার চালু করুন",
+      startAgainTimerBtn: "আবার টাইমার শুরু করুন",
+      closeRoundBtn: "রাউন্ড শেষ করুন",
+      wantToKnowPrompt: "আপনি কি জানতে চান কে ইম্পোস্টার ছিল?",
+      revealImposterBtn: "ইম্পোস্টার প্রকাশ করুন",
+      theImposterWas: "🚨 ইম্পোস্টার ছিল:",
+      secretWordWas: "গোপন শব্দটি ছিল:",
+      playAgainBtn: "আবার খেলুন",
+      timesUp: "সময় শেষ!"
+    }
+  };
+
+  // --- WORD BANK (BILINGUAL) ---
+  const wordBank = {
+    food: [
+      { en: "Biryani", bn: "বিরিয়ানি", hintEn: "Spiced Rice Dish", hintBn: "মসলাদার ভাতের খাবার" },
+      { en: "Pizza", bn: "পিৎজা", hintEn: "Italian Baked Dish", hintBn: "ইতালীয় বেকড খাবার" },
+      { en: "Mango", bn: "আম", hintEn: "Summer Fruit", hintBn: "গ্রীষ্মকালীন ফল" },
+      { en: "Coffee", bn: "কফি", hintEn: "Morning Drink", hintBn: "সকালের পানীয়" },
+      { en: "Ice Cream", bn: "আইসক্রিম", hintEn: "Frozen Dessert", hintBn: "ঠান্ডা মিষ্টি খাবার" },
+      { en: "Burger", bn: "বার্গার", hintEn: "Fast Food Sandwich", hintBn: "ফাস্ট ফুড" }
+    ],
+    animals: [
+      { en: "Royal Bengal Tiger", bn: "রয়্যাল বেঙ্গল টাইগার", hintEn: "Big Striped Cat", hintBn: "ডোরাকাটা বড় বিড়াল" },
+      { en: "Elephant", bn: "হাতি", hintEn: "Largest Land Animal", hintBn: "স্থলের সবচেয়ে বড় প্রাণী" },
+      { en: "Dolphin", bn: "ডলফিন", hintEn: "Smart Sea Mammal", hintBn: "বুদ্ধিমান সামুদ্রিক প্রাণী" },
+      { en: "Eagle", bn: "ঈগল", hintEn: "Bird of Prey", hintBn: "শিকারী পাখি" },
+      { en: "Penguin", bn: "পেঙ্গুইন", hintEn: "Flightless Ice Bird", hintBn: "বরফের দেশের পাখি" }
+    ],
+    places: [
+      { en: "Hospital", bn: "হাসপাতাল", hintEn: "Medical Care", hintBn: "চিকিৎসা কেন্দ্র" },
+      { en: "Airport", bn: "বিমানবন্দর", hintEn: "Flights & Travel", hintBn: "উড়োজাহাজ ও ভ্রমণ" },
+      { en: "Beach", bn: "সমুদ্র সৈকত", hintEn: "Sand and Waves", hintBn: "বালি ও ঢেউ" },
+      { en: "Library", bn: "লাইব্রেরি / গ্রন্থাগার", hintEn: "Quiet Reading Place", hintBn: "বই পড়ার নীরব স্থান" },
+      { en: "Cinema Hall", bn: "সিনেমা হল", hintEn: "Movies & Popcorn", hintBn: "সিনেমা ও পপকর্ন" }
+    ],
+    objects: [
+      { en: "Umbrella", bn: "ছাতা", hintEn: "Rain Protection", hintBn: "বৃষ্টি থেকে বাঁচার উপায়" },
+      { en: "Smartphone", bn: "স্মার্টফোন", hintEn: "Pocket Screen", hintBn: "পকেটের ডিজিটাল যন্ত্র" },
+      { en: "Mirror", bn: "আয়না", hintEn: "Reflection", hintBn: "প্রতিচ্ছবি দেখা যায়" },
+      { en: "Backpack", bn: "ব্যাকপ্যাক / স্কুলব্যাগ", hintEn: "Carried on Shoulders", hintBn: "কাঁধে বহন করা হয়" },
+      { en: "Wristwatch", bn: "হাতঘড়ি", hintEn: "Tells Time", hintBn: "সময় দেখায়" }
+    ]
+  };
+
+  // --- GAME STATE ---
+  let lang = 'en';
+  let totalPlayers = 4;
+  let totalImposters = 1;
+  let durationMinutes = 3;
+  let players = [];
+  let currentRegIndex = 0;
+  let currentRevealIndex = 0;
+  let isCardRevealed = false;
+  let selectedWordObj = null;
+  let cameraStream = null;
+  let capturedPhotoData = null;
+
+  // Timer state
+  let timerInterval = null;
+  let remainingSeconds = 180;
+  let isTimerRunning = false;
+
+  // --- LANGUAGE TRANSLATION ---
+  function toggleLanguage() {
+    lang = lang === 'en' ? 'bn' : 'en';
+    applyTranslations();
+  }
+
+  function applyTranslations() {
+    const t = i18n[lang];
+    document.getElementById('langBtnText').textContent = t.langBtn;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (t[key]) el.textContent = t[key];
+    });
+
+    document.getElementById('playerNameInput').placeholder = t.namePlaceholder;
+
+    // Update dynamic screen labels if active
+    if (document.getElementById('screen-register').classList.contains('active')) {
+      updateRegLabels();
+    }
+    if (document.getElementById('screen-reveal').classList.contains('active')) {
+      renderRevealCard();
+    }
+    if (document.getElementById('screen-round').classList.contains('active')) {
+      updateTimerButtonLabel();
+    }
+    if (document.getElementById('screen-final').classList.contains('active')) {
+      renderFinalWord();
+    }
+  }
+
+  // --- SETUP CONTROLS ---
+  function changeCount(type, delta) {
+    if (type === 'players') {
+      totalPlayers = Math.min(15, Math.max(3, totalPlayers + delta));
+      if (totalImposters >= totalPlayers) totalImposters = totalPlayers - 1;
+    } else {
+      totalImposters = Math.min(totalPlayers - 1, Math.max(1, totalImposters + delta));
+    }
+    document.getElementById('playerCount').textContent = totalPlayers;
+    document.getElementById('imposterCount').textContent = totalImposters;
+  }
+
+  function toggleDurationRow() {
+    const enabled = document.getElementById('timeLimitToggle').checked;
+    document.getElementById('durationRow').style.display = enabled ? 'flex' : 'none';
+  }
+
+  function changeDuration(delta) {
+    durationMinutes = Math.min(15, Math.max(1, durationMinutes + delta));
+    document.getElementById('durationVal').textContent = durationMinutes;
+  }
+
+  function switchScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    applyTranslations();
+  }
+
+  // --- PLAYER REGISTRATION & CAMERA ---
+  async function startRegistration() {
+    players = [];
+    currentRegIndex = 0;
+    switchScreen('screen-register');
+    await initCamera();
+    preparePlayerRegStep();
+  }
+
+  async function initCamera() {
+    const video = document.getElementById('cameraVideo');
+    const errEl = document.getElementById('cameraError');
+    errEl.textContent = "";
+    try {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+      }
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+      video.srcObject = cameraStream;
+      video.style.display = 'block';
+    } catch (err) {
+      video.style.display = 'none';
+      errEl.textContent = i18n[lang].cameraUnavailable;
+    }
+  }
+
+  function stopCamera() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+    }
+  }
+
+  function updateRegLabels() {
+    const t = i18n[lang];
+    const num = currentRegIndex + 1;
+    document.getElementById('regDefaultTitle').textContent = `${t.playerPrefix} ${num}`;
+    document.getElementById('goDefaultBtn').textContent = `${t.goWithDefaultPrefix} ${t.playerPrefix} ${num}`;
+  }
+
+  function preparePlayerRegStep() {
+    capturedPhotoData = null;
+    document.getElementById('playerNameInput').value = '';
+    document.getElementById('photoPreview').style.display = 'none';
+    document.getElementById('captureBtn').style.display = 'block';
+    document.getElementById('retakeBtn').style.display = 'none';
+
+    const video = document.getElementById('cameraVideo');
+    if (cameraStream) video.style.display = 'block';
+
+    updateRegLabels();
+  }
+
+  function takePhoto() {
+    const video = document.getElementById('cameraVideo');
+    const canvas = document.getElementById('photoCanvas');
+    const preview = document.getElementById('photoPreview');
+
+    if (!cameraStream) return;
+
+    canvas.width = video.videoWidth || 400;
+    canvas.height = video.videoHeight || 300;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    capturedPhotoData = canvas.toDataURL('image/png');
+    preview.src = capturedPhotoData;
+    preview.style.display = 'block';
+    video.style.display = 'none';
+
+    document.getElementById('captureBtn').style.display = 'none';
+    document.getElementById('retakeBtn').style.display = 'block';
+  }
+
+  function retakePhoto() {
+    capturedPhotoData = null;
+    document.getElementById('photoPreview').style.display = 'none';
+    if (cameraStream) document.getElementById('cameraVideo').style.display = 'block';
+    document.getElementById('captureBtn').style.display = 'block';
+    document.getElementById('retakeBtn').style.display = 'none';
+  }
+
+  function createFallbackAvatar(num) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#2a3346"/>
+      <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#a5b4fc" font-family="sans-serif" font-size="42" font-weight="bold">P${num}</text>
+    </svg>`;
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  }
+
+  function confirmPlayer(useDefaultName) {
+    const num = currentRegIndex + 1;
+    const typedName = document.getElementById('playerNameInput').value.trim();
+    const isCustom = !useDefaultName && typedName.length > 0;
+
+    players.push({
+      number: num,
+      customName: isCustom ? typedName : null,
+      photo: capturedPhotoData || createFallbackAvatar(num),
+      isImposter: false
+    });
+
+    currentRegIndex++;
+    if (currentRegIndex < totalPlayers) {
+      preparePlayerRegStep();
+    } else {
+      stopCamera();
+      setupRolesAndStartReveal();
+    }
+  }
+
+  function getPlayerDisplayName(player) {
+    if (player.customName) return player.customName;
+    return `${i18n[lang].playerPrefix} ${player.number}`;
+  }
+
+  // --- ROLE ASSIGNMENT & REVEAL ---
+  function setupRolesAndStartReveal() {
+    const category = document.getElementById('categorySelect').value;
+    const list = wordBank[category];
+    selectedWordObj = list[Math.floor(Math.random() * list.length)];
+
+    // Randomly pick imposters
+    let indices = players.map((_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    const imposterIndices = new Set(indices.slice(0, totalImposters));
+    players.forEach((p, idx) => p.isImposter = imposterIndices.has(idx));
+
+    currentRevealIndex = 0;
+    isCardRevealed = false;
+    switchScreen('screen-reveal');
+    renderRevealCard();
+  }
+
+  function renderRevealCard() {
+    const t = i18n[lang];
+    const p = players[currentRevealIndex];
+    const hintsEnabled = document.getElementById('imposterHints').checked;
+
+    document.getElementById('revealAvatar').src = p.photo;
+    document.getElementById('revealPlayerName').textContent = getPlayerDisplayName(p);
+
+    const hiddenDiv = document.getElementById('cardHiddenState');
+    const revealedDiv = document.getElementById('cardRevealedState');
+    const hintBox = document.getElementById('imposterHintBox');
+
+    if (!isCardRevealed) {
+      hiddenDiv.style.display = 'block';
+      revealedDiv.style.display = 'none';
+    } else {
+      hiddenDiv.style.display = 'none';
+      revealedDiv.style.display = 'block';
+
+      if (p.isImposter) {
+        document.getElementById('roleSubtitle').textContent = t.blendIn;
+        document.getElementById('roleMainText').innerHTML = `<div class="imposter-text">${t.youAreImposter}</div>`;
+        if (hintsEnabled) {
+          const hintText = lang === 'en' ? selectedWordObj.hintEn : selectedWordObj.hintBn;
+          hintBox.style.display = 'block';
+          hintBox.textContent = `${t.hintPrefix} ${hintText}`;
+        } else {
+          hintBox.style.display = 'none';
+        }
+      } else {
+        const wordText = lang === 'en' ? selectedWordObj.en : selectedWordObj.bn;
+        document.getElementById('roleSubtitle').textContent = t.yourSecretWord;
+        document.getElementById('roleMainText').innerHTML = `<div class="secret-word">${wordText}</div>`;
+        hintBox.style.display = 'none';
+      }
+    }
+  }
+
+  function handleCardTap() {
+    if (!isCardRevealed) {
+      isCardRevealed = true;
+      renderRevealCard();
+    } else {
+      currentRevealIndex++;
+      if (currentRevealIndex < players.length) {
+        isCardRevealed = false;
+        renderRevealCard();
+      } else {
+        startDiscussionRound();
+      }
+    }
+  }
+
+  // --- ROUND & TIMER ---
+  function startDiscussionRound() {
+    switchScreen('screen-round');
+
+    // Pick random starting player (Player 1, 2, 3...)
+    const starter = players[Math.floor(Math.random() * players.length)];
+    document.getElementById('startingPlayerName').textContent = getPlayerDisplayName(starter);
+
+    const useTimer = document.getElementById('timeLimitToggle').checked;
+    const timerSection = document.getElementById('timerSection');
+
+    if (useTimer) {
+      timerSection.style.display = 'block';
+      restartTimer();
+    } else {
+      timerSection.style.display = 'none';
+    }
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function updateTimerDisplay() {
+    const display = document.getElementById('timerDisplay');
+    if (remainingSeconds <= 0) {
+      display.textContent = i18n[lang].timesUp;
+      display.style.color = 'var(--danger)';
+    } else {
+      display.textContent = formatTime(remainingSeconds);
+      display.style.color = '#818cf8';
+    }
+  }
+
+  function updateTimerButtonLabel() {
+    const btn = document.getElementById('stopTimerBtn');
+    btn.textContent = isTimerRunning ? i18n[lang].stopTimerBtn : i18n[lang].resumeTimerBtn;
+  }
+
+  function startTimerInterval() {
+    clearInterval(timerInterval);
+    isTimerRunning = true;
+    updateTimerButtonLabel();
+    timerInterval = setInterval(() => {
+      if (remainingSeconds > 0) {
+        remainingSeconds--;
+        updateTimerDisplay();
+      } else {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        updateTimerButtonLabel();
+      }
+    }, 1000);
+  }
+
+  function toggleTimer() {
+    if (isTimerRunning) {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      updateTimerButtonLabel();
+    } else {
+      if (remainingSeconds > 0) startTimerInterval();
+    }
+  }
+
+  function restartTimer() {
+    remainingSeconds = durationMinutes * 60;
+    updateTimerDisplay();
+    startTimerInterval();
+  }
+
+  function goToAskImposter() {
+    clearInterval(timerInterval);
+    isTimerRunning = false;
+    switchScreen('screen-ask-reveal');
+  }
+
+  // --- FINAL IMPOSTER REVEAL ---
+  function showImposterResults() {
+    switchScreen('screen-final');
+    const listEl = document.getElementById('imposterResultsList');
+    listEl.innerHTML = '';
+
+    players.filter(p => p.isImposter).forEach(imp => {
+      const item = document.createElement('div');
+      item.className = 'imposter-list-item';
+      item.innerHTML = `
+        <img src="${imp.photo}" alt="Imposter">
+        <div>
+          <div style="font-size: 1.2rem; font-weight: 800;">${getPlayerDisplayName(imp)}</div>
+          <div style="color: var(--danger); font-size: 0.9rem; font-weight: 700;">IMPOSTER</div>
+        </div>
+      `;
+      listEl.appendChild(item);
+    });
+
+    renderFinalWord();
+  }
+
+  function renderFinalWord() {
+    if (!selectedWordObj) return;
+    document.getElementById('finalSecretWord').textContent =
+      lang === 'en' ? selectedWordObj.en : selectedWordObj.bn;
+  }
+
+  function resetToHome() {
+    clearInterval(timerInterval);
+    switchScreen('screen-setup');
+  }
+</script>
+
+</body>
+</html>
